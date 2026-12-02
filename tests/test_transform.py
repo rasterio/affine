@@ -582,6 +582,11 @@ def test_eccentricity_complex():
     ).eccentricity == pytest.approx(math.sqrt(5) / 3)
 
 
+def test_eccentricity_at_small_scale():
+    transform = Affine.rotation(30) @ Affine.scale(0.002, 0.001)
+    assert transform.eccentricity == pytest.approx(math.sqrt(3) / 2)
+
+
 def test_rotation_angle():
     assert Affine.identity().rotation_angle == 0.0
     assert Affine.scale(2).rotation_angle == 0.0

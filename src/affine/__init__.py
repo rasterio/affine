@@ -349,20 +349,11 @@ class Affine:
         """
         a, b, d, e = self.a, self.b, self.d, self.e
 
-        # The singular values are the square root of the eigenvalues
-        # of the matrix times its transpose, M M*
-        # Computing trace and determinant of M M*
-        trace = a**2 + b**2 + d**2 + e**2
-        det2 = (a * e - b * d) ** 2
-
-        delta = trace**2 / 4.0 - det2
-        if delta < EPSILON2:
-            delta = 0.0
-
-        sqrt_delta = math.sqrt(delta)
-        l1 = math.sqrt(trace / 2.0 + sqrt_delta)
-        l2 = math.sqrt(trace / 2.0 - sqrt_delta)
-        return l1, l2
+        # For a 2x2 matrix, these are the sum and absolute difference
+        # of its singular values (in reverse order for a reflection).
+        p = math.hypot(a + e, d - b)
+        q = math.hypot(a - e, d + b)
+        return (p + q) / 2.0, abs(p - q) / 2.0
 
     @property
     def eccentricity(self) -> float:
