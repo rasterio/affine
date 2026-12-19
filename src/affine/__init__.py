@@ -416,11 +416,18 @@ class Affine:
 
     @property
     def is_conformal(self) -> bool:
-        """True if the transform is conformal.
+        """True if the transform has no effective shear.
 
-        i.e., if angles between points are preserved after applying the
-        transform, within rounding limits.  This implies that the
-        transform has no effective shear.
+        This checks whether the transformed x and y basis vectors have
+        a dot product of zero within rounding limits. Unequal axis scales
+        can pass this test even though they change angles between other
+        vectors. For example, scaling just the y axis passes, while
+        rotating by 45 degrees before that scaling does not.
+
+        >>> Affine.scale(1, 2).is_conformal
+        True
+        >>> (Affine.scale(1, 2) @ Affine.rotation(45)).is_conformal
+        False
         """
         return abs(self.a * self.b + self.d * self.e) < EPSILON
 
