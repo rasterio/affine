@@ -591,6 +591,13 @@ def test_rotation_angle():
     assert Affine.rotation(-150).rotation_angle == pytest.approx(-150)
 
 
+@pytest.mark.parametrize("angle", [0.0, 30.0, -110.0])
+def test_rotation_angle_with_symmetric_stretch(angle):
+    stretch = Affine(3, 1, 0, 1, 2, 0)
+    transform = Affine.rotation(angle) @ stretch
+    assert transform.rotation_angle == pytest.approx(angle)
+
+
 def test_rotation_improper():
     with pytest.raises(affine.UndefinedRotationError):
         Affine.scale(-1, 1).rotation_angle

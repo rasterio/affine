@@ -383,16 +383,19 @@ class Affine:
     def rotation_angle(self) -> float:
         """The rotation angle in degrees of the affine transformation.
 
-        This is the rotation angle in degrees of the affine
-        transformation, assuming it is in the form M = R S, where R is
-        a rotation and S is a scaling.
+        This is the angle of the rotation R in the polar decomposition
+        M = R S of the linear part, where S is a symmetric stretch.
 
         Raises
         ------
         UndefinedRotationError
             For improper and degenerate transformations.
         """
-        if self.is_proper or self.is_degenerate:
+        if self.is_proper:
+            # For M = R S, these differences and sums cancel the symmetric
+            # off-diagonal terms of S and leave sin and cos times trace(S).
+            return math.degrees(math.atan2(self.d - self.b, self.a + self.e))
+        if self.is_degenerate:
             l1, _ = self._scaling
             y, x = self.d / l1, self.a / l1
             return math.degrees(math.atan2(y, x))
